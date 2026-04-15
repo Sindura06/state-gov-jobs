@@ -1,8 +1,25 @@
-venv/
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.sqlite3
+
+# Env files
 .env
-.idea/
-.vscode/
-.pytest_cache/
+
+# Virtual env
+venv/
+.env/
+
+# Mac
 .DS_Store
+
+# Logs
+*.log
+
+# Streamlit cache
+.streamlit/
+
+# IDE
+.vscode/

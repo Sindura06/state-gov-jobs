@@ -1,0 +1,24 @@
+portals:
+  - state_name: New York
+    state_code: NY
+    portal_name: StateJobsNY
+    portal_type: custom
+    base_url: https://statejobs.ny.gov/
+
+  - state_name: Maryland
+    state_code: MD
+    portal_name: JobApsCloud
+    portal_type: jobaps
+    base_url: https://jobapscloud.com/MD/
+
+  - state_name: Delaware
+    state_code: DE
+    portal_name: JobApsCloud
+    portal_type: jobaps
+    base_url: https://www.jobapscloud.com/DE/
+
+  - state_name: Nevada
+    state_code: NV
+    portal_name: GovernmentJobs
+    portal_type: neogov
+    base_url: https://www.governmentjobs.com/careers/nv

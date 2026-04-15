@@ -22,5 +22,7 @@ class JobPosting(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
 
+    review_status: Mapped[str | None] = mapped_column(String(50), nullable=True)
+
     first_seen_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow) 
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

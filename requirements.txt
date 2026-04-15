@@ -5,3 +5,7 @@ pydantic-settings
 python-dotenv
 pyyaml
 alembic
+requests
+beautifulsoup4
+lxml
+streamlit
