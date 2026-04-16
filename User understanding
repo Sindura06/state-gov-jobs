@@ -1,0 +1,209 @@
+🧠 PROJECT CONTEXT — STATE GOV JOB SCRAPER
+🎯 Goal
+
+Build an end-to-end system to:
+
+scrape state government job postings (starting with Maryland)
+enrich data using detail pages (posting date)
+store in PostgreSQL
+provide a UI to review/filter jobs
+support continuous scraping (hourly)
+maintain only last 30 days of postings
+🏗️ CURRENT ARCHITECTURE
+Pipeline Flow
+Listing Page → Parse Jobs → Detail Page → Extract Posting Date → Store in DB
+Components
+Crawler
+fetch Maryland job listing HTML
+Parser
+extracts:
+job_id
+title
+agency
+location
+salary
+closing_date
+source_url
+Detail Parser
+visits each job page
+
+extracts:
+
+Date Opened
+converts to posting_date
+Pipeline
+orchestrates:
+listing scrape
+detail scrape
+DB insert
+deduplication
+retention cleanup
+Database (PostgreSQL via Docker)
+UI (Streamlit)
+🗄️ DATABASE SCHEMA
+Table: job_postings
+
+Fields:
+
+id
+portal_id
+job_id
+title
+agency
+location
+posting_date ✅ (from detail page)
+closing_date
+description
+source_url
+review_status
+first_seen_at
+last_seen_at
+🔥 KEY IMPLEMENTATIONS
+1. Posting date extraction
+Not available in listing page
+Extracted from detail page using regex:
+r"Date\s+Opened\s+..."
+2. Deduplication
+
+Uses:
+
+job_exists(db, portal_id, job_id, source_url)
+3. Recency logic
+
+Used in UI:
+
+reference_time = job.posting_date or job.first_seen_at
+4. Timeline filtering
+
+Supports:
+
+hours (1, 2, 3, 6, 12, 24)
+days (7, 10, 30)
+5. Sorting
+Closing soon
+Newest posted
+Newest added
+6. Review workflow
+
+Each job can be:
+
+keep
+discard
+review_later
+unreviewed
+🖥️ STREAMLIT UI
+Filters
+State
+Keyword search
+Review status
+Timeline filter
+Results limit
+Sort
+Display
+Posting date
+Recency ("Posted X hours ago")
+Closing date
+Review status
+Actions
+Save review status
+🔁 CURRENT AUTOMATION DESIGN
+Scraper frequency
+
+👉 every 1 hour
+
+UI refresh
+
+👉 every 15 minutes (recommended)
+
+⚖️ SCRAPING POLICY (IMPORTANT)
+Government sites → scrape responsibly
+Frequency chosen: 1 hour
+Add delay:
+time.sleep(0.5–1 sec)
+🧠 DATA RETENTION REQUIREMENT
+Only store jobs from last 30 days
+Logic:
+Insert filter:
+if posting_date and posting_date < cutoff:
+    skip
+Cleanup:
+DELETE WHERE posting_date < 30 days
+OR first_seen_at < 30 days
+🔁 PIPELINE BEHAVIOR
+
+Each run:
+
+fetch listing page (~300 jobs)
+parse jobs
+fetch detail page per job
+extract posting_date
+skip duplicates
+insert new jobs
+delete jobs older than 30 days
+🚨 ISSUES RESOLVED
+parser returning 0 jobs
+incorrect regex for posting date
+missing import (fetch_job_detail)
+debug limiter (only 5 jobs inserted)
+Git push conflicts (non-fast-forward)
+Streamlit layout errors
+DB only showing 5 jobs
+posting_date not saving
+🐙 GITHUB STATUS
+repo created
+code pushed
+README added
+working branch: main
+🔁 CONTINUOUS INTEGRATION
+Not yet implemented
+
+Planned:
+
+GitHub Actions for:
+dependency install
+code validation
+test runs
+🔁 CONTINUOUS SCRAPING
+Current approach
+cron job (local)
+0 * * * * run pipeline
+Future
+move to cloud scheduler
+🚀 NEXT IMPROVEMENTS (VERY IMPORTANT)
+1. Update existing jobs
+
+Instead of skipping duplicates:
+
+update last_seen_at
+2. Add request delay
+time.sleep(0.5–1)
+3. Optimize scraping
+stop early if jobs already seen
+avoid re-scraping unchanged jobs
+4. Experience-level extraction
+
+From:
+
+title
+description
+5. Salary normalization
+6. Multi-state support
+7. API layer (FastAPI)
+8. Deployment
+DB → cloud (Neon / Supabase / RDS)
+app → Render / EC2
+🧾 SYSTEM SUMMARY
+Hourly:
+    scraper runs → DB updated
+
+UI:
+    refreshes → shows latest jobs
+
+DB:
+    keeps only last 30 days
+
+User:
+    filters + reviews jobs
+💡 ONE-LINE PROJECT DESCRIPTION
+
+Built a production-style data pipeline that scrapes, enriches, stores, filters, and manages government job postings with automated ingestion, retention control, and interactive review UI.
